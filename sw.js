@@ -1,16 +1,22 @@
 /* Спор царей — офлайн-режим. При каждой выкладке новой версии игры меняется VERSION. */
-const VERSION = 'spor-v225-pwa18';
+const VERSION = 'spor-v226-pwa19';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png', 'icons/maskable-192.png', 'icons/maskable-512.png', 'icons/icon-32.png'];
 const RUNTIME = 'spor-runtime';
+const K3C = 'spor-k3';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION && k !== RUNTIME).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION && k !== RUNTIME && k !== K3C).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET') return;
   const u = new URL(r.url);
+  if (u.origin === location.origin && u.pathname.includes('/k3/')) {
+    // 3D frames: file names carry a content hash, so they are kept across versions (no re-download after an update)
+    e.respondWith(caches.open(K3C).then(c => c.match(r).then(hit => hit || fetch(r).then(res => { if (res.ok) c.put(r, res.clone()); return res; }))));
+    return;
+  }
   if (u.origin === location.origin) {
     // own files: from the versioned cache, the page itself for any navigation
     const key = r.mode === 'navigate' ? 'index.html' : r;
