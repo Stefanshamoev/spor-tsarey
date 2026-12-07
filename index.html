@@ -13468,7 +13468,27 @@ svg.k3d .k3b{transform-box:view-box;transform-origin:100px 312px}
 .item .ic img.k3ic{width:46px;height:46px;object-fit:contain;display:block}
 @media (prefers-reduced-motion:reduce){svg.k3d .k3b{animation:none!important}}
 </style>
-<style>
+<style>/* v225: ноги 3D-царей видны */
+.stage .slot{z-index:2}
+svg.k3d{transform-origin:50% 100%}
+</style><script>
+/* v225: в вертикали 3D-царь целиком над окном вопроса */
+(function () { const fit = () => { try {
+  const st = document.querySelector('.stage'), pn = document.getElementById('panel');
+  const ks = document.querySelectorAll('.stage svg.k3d'); if (!st || !ks.length) return;
+  const port = innerHeight > innerWidth, q = pn && pn.querySelector('.answers') && pn.querySelector('.qtab,.topicpick');
+  ks.forEach(sv => { sv.style.transform = ''; });
+  if (!port || !q) return;
+  const pt = q.getBoundingClientRect().top; let hb = st.getBoundingClientRect().top;
+  document.querySelectorAll('.stage .hud').forEach(h => { const r = h.getBoundingClientRect(); if (r.height) hb = Math.max(hb, r.bottom); });
+  ks.forEach(sv => { const r = sv.getBoundingClientRect(); if (!r.height) return;
+    const feet = r.top + r.height * (312 / 320), head = r.top + r.height * (20 / 320), top = hb - 8, bot = pt - 6;
+    if (feet <= bot) return;
+    const k = Math.min(1, (bot - top) / (feet - head)), dy = bot - (r.bottom - (r.bottom - feet) * k);
+    sv.style.transform = `translateY(${dy.toFixed(1)}px) scale(${k.toFixed(3)})`; });
+} catch (e) {} };
+  setInterval(fit, 250); addEventListener('resize', fit); })();
+</script><style>
 /* PWA: перенос прогресса и уведомление об обновлении */
 .pwa-ov{position:fixed;inset:0;z-index:9999;background:#0b1d40e6;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
 .pwa-ov .tablet{width:100%;max-width:420px;max-height:100%;overflow:auto;box-sizing:border-box}
@@ -13532,7 +13552,7 @@ svg.k3d .k3b{transform-box:view-box;transform-origin:100px 312px}
   }
   window.pwaRestore = openRestore;
   // номер версии внизу настроек, чтобы было видно, дошло ли обновление
-  const PWA_VER = 'v224';
+  const PWA_VER = 'v225';
   new MutationObserver(() => { const b = document.getElementById('bksave'); if (!b || document.getElementById('pwaver')) return; const tab = b.closest('.tablet'); if (!tab) return;
     const d = document.createElement('div'); d.id = 'pwaver'; d.className = 'note'; d.style.cssText = 'margin-top:8px;opacity:.8'; d.textContent = 'Версия приложения: ' + PWA_VER; tab.insertAdjacentElement('afterend', d);
  }).observe(document.documentElement, { childList: true, subtree: true });
