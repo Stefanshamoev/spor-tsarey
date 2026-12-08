@@ -3243,7 +3243,7 @@ function updateTop() {
       <span class="who"><span class="topban pfr-${pfrGet()}" id="topban" role="button" aria-label="Царский баннер">${bannerSVG(banGet(), { w: 150, h: 38, mini: true })}<b class="toplv">${li.L}</b>${banNew().length ? '<i class="bandot sm"></i>' : ''}</span><span class="xpb" title="Опыт"><i style="width:${li.max ? 100 : Math.round(li.into / li.need * 100)}%"></i></span></span>
       <span class="rcol"><span class="cn"><i></i>${h.coins}</span>
       <span class="gd" role="button" aria-label="Товары">${(r => RES_IDS.map(k => `<span>${RES[k].ic(19)}${r[k]}</span>`).join(''))(resOf())}</span></span>`;
-    if (topCoins !== null && h.coins > topCoins) { const c = res.querySelector('.cn'); c.classList.add('bump'); }
+    if (topCoins !== null && h.coins > topCoins) { const c = res.querySelector('.cn'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
     topCoins = h.coins; updateDots();
     { const tb = res.querySelector('#topban'); banFit(tb); try { if (!window.__banRO) window.__banRO = new ResizeObserver(es => es.forEach(e => banFit(e.target))); window.__banRO.observe(tb); } catch (e) {} }
     res.querySelector('.gd').onclick = () => { if (!G && !tabbar.hidden) { SND('tap'); try { drawCity(); } catch (e) {} } };
@@ -12324,7 +12324,7 @@ function flyCoins(from, to, n = 6, done) { // 3D coins arc from one element to a
         { transform: `translate(${mx - 13}px,${my - 13}px) scale(1) rotateY(540deg)`, opacity: 1, offset: .55 },
         { transform: `translate(${x1 - 13}px,${y1 - 13}px) scale(.55) rotateY(900deg)`, opacity: .9 }
       ], { duration: 720 + i * 70, delay: i * 55, easing: 'cubic-bezier(.45,0,.4,1)', fill: 'both' });
-      an.onfinish = () => { c.remove(); if (--left === 0) { const t = document.querySelector('.res .cn') || to; try { t.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.28)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'ease-out' }); } catch (e) {} done && done(); } };
+      an.onfinish = () => { c.remove(); if (--left === 0) { const t = document.querySelector('.res .cn') || to; try { t.animate([{ boxShadow: 'inset 0 1px 0 #fff2,0 2px 0 #0003' }, { boxShadow: 'inset 0 1px 0 #fff2,0 0 0 3px #ffd54acc,0 0 14px #ffd54a' }, { boxShadow: 'inset 0 1px 0 #fff2,0 2px 0 #0003' }], { duration: 300, easing: 'ease-out' }); } catch (e) {} done && done(); } };
     }
   } catch (e) { done && done(); }
 }
@@ -13505,6 +13505,10 @@ svg.k3d{transform-origin:50% 100%}
 html.sd-map #app .top{position:relative!important;top:auto;left:auto;right:auto!important;background:none!important;grid-row:1}
 html.sd-map #app .stage,html.sd-map #app.compact .stage,html.sd-map #app.tabsm .stage{grid-row:2!important}
 @media (orientation:landscape){html.sd-map #app .stage,html.sd-map #app.compact .stage,html.sd-map #app.tabsm .stage{grid-row:2/4!important}}
+</style><style id="v228">
+@keyframes cnglow{40%{box-shadow:inset 0 1px 0 #fff2,0 0 0 3px #ffd54acc,0 0 14px #ffd54a}}
+.res .cn.bump{animation:cnglow .5s!important;transform:none!important}
+.res .cn,.res .cn *{transform:none;will-change:auto;-webkit-font-smoothing:antialiased}
 </style>
 <script>
 /* PWA-обёртка (своя страница, не Claude): офлайн, перенос прогресса кодом SPOR1, обновления. Геймплей не трогает. */
@@ -13561,7 +13565,7 @@ html.sd-map #app .stage,html.sd-map #app.compact .stage,html.sd-map #app.tabsm .
   }
   window.pwaRestore = openRestore;
   // номер версии внизу настроек, чтобы было видно, дошло ли обновление
-  const PWA_VER = 'v227';
+  const PWA_VER = 'v228';
   new MutationObserver(() => { const b = document.getElementById('bksave'); if (!b || document.getElementById('pwaver')) return; const tab = b.closest('.tablet'); if (!tab) return;
     const d = document.createElement('div'); d.id = 'pwaver'; d.className = 'note'; d.style.cssText = 'margin-top:8px;opacity:.8'; d.textContent = 'Версия приложения: ' + PWA_VER; tab.insertAdjacentElement('afterend', d);
  }).observe(document.documentElement, { childList: true, subtree: true });
