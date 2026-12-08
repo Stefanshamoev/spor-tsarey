@@ -1,5 +1,5 @@
 /* Спор царей — офлайн-режим. При каждой выкладке новой версии игры меняется VERSION. */
-const VERSION = 'spor-v226-pwa19';
+const VERSION = 'spor-v227-pwa20';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png', 'icons/maskable-192.png', 'icons/maskable-512.png', 'icons/icon-32.png'];
 const RUNTIME = 'spor-runtime';
 const K3C = 'spor-k3';
