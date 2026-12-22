@@ -1,5 +1,5 @@
 /* Спор царей — офлайн-режим. При каждой выкладке новой версии игры меняется VERSION. */
-const VERSION = 'spor-v230-pwa22';
+const VERSION = 'spor-v231-pwa23';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png', 'icons/maskable-192.png', 'icons/maskable-512.png', 'icons/icon-32.png'];
 const RUNTIME = 'spor-runtime';
 const K3C = 'spor-k3';
@@ -12,7 +12,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET') return;
   const u = new URL(r.url);
-  if (u.origin === location.origin && /\/(k3|bg3)\//.test(u.pathname)) {
+  if (u.origin === location.origin && /\/(k3|bg3|ic)\//.test(u.pathname)) {
     // 3D frames and 3D backgrounds: file names carry a content hash, so they are kept across versions (no re-download after an update)
     e.respondWith(caches.open(K3C).then(c => c.match(r).then(hit => hit || fetch(r).then(res => { if (res.ok) c.put(r, res.clone()); return res; }))));
     return;
