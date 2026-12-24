@@ -3537,7 +3537,7 @@ function startSiege(opt) { // opt = { stage, idx } from the campaign
   SGS = { sg, opt, pool, i: 0, step: Math.min(SG.steps - 2, ramStep() + [0, 1, 1, 2][ruL('wheels')]), hearts: SG.hearts + ramH() + ruL('hide') + (isAss() ? 1 : 0) + (opt.conq && opt.conq.fed ? 1 : 0), maxH: SG.hearts + ramH() + ruL('hide') + (isAss() ? 1 : 0) + (opt.conq && opt.conq.fed ? 1 : 0), right: 0, sec: R.seconds + (blessing() === 'shamash' ? 5 : 0) + wonSec() };
   sgHud(); sgMove(); roundEl.textContent = 'Штурм · ' + sg.city;
   SND('drum');
-  if (!P.sgTip) { const S0 = SGS; panel.scrollTop = 0; panel.innerHTML = `<div class="tablet"><div class="coachcard"><div class="coach">${SCRIBE()}</div><div><b style="font-size:17px">Первый штурм</b><ul>
+  if (!P.sgTip) { const S0 = SGS; panel.scrollTop = 0; panel.innerHTML = `<div class="tablet"><div class="coachcard"><div class="coach">${SCRIBE(1)}</div><div><b style="font-size:17px">Первый штурм</b><ul>
       <li>Это не дуэль: ты ведёшь <b>таран</b> к стене города.</li>
       <li>Верный ответ двигает таран вперёд, <b>быстрый ответ</b> на 2 шага.</li>
       <li>За ошибку защитники бросают <b>горящие камни</b>, таран теряет щит.</li>
@@ -3953,7 +3953,7 @@ const TUT = DATA.tutorial || { questions: [] };
 const tutPending = () => P.tut === 'new' || (P.tut == null && !Object.values(P.heroes || {}).some(h => h.battles > 0));
 function tutWelcomeHTML() {
   if (!tutPending() || !TUT.questions.length) return '';
-  return `<div class="tablet"><div class="coachcard"><div class="coach">${SCRIBE()}</div><div>
+  return `<div class="tablet"><div class="coachcard"><div class="coach">${SCRIBE(1)}</div><div>
     <div class="lbl" style="margin-top:0">Писец-наставник</div>
     <b style="font-size:17px">Добро пожаловать, ${esc(P.name || 'царь')}!</b>
     <p class="lead" style="margin:4px 0 0">Я покажу, как спорят цари. Короткий учебный бой из нескольких лёгких вопросов.</p></div></div>
@@ -3985,7 +3985,7 @@ const TUT_TIPS = {
 function tutRoundCard() {
   clearInterval(tick);
   roundEl.textContent = `Раунд ${G.i + 1}`;
-  panel.innerHTML = `<div class="tablet"><div class="coachcard"><div class="coach">${SCRIBE()}</div><div>${TUT_TIPS[G.i]()}</div></div>
+  panel.innerHTML = `<div class="tablet"><div class="coachcard"><div class="coach">${SCRIBE(1)}</div><div>${TUT_TIPS[G.i]()}</div></div>
     <button class="btn" id="tutok" style="margin-top:12px">Понятно, в бой!</button></div>`;
   panel.scrollTop = 0;
   const state = G;
@@ -4212,7 +4212,7 @@ function cityStartHTML(n, done) {
   if (done > 0 || bqOf(n)) return '';
   const ids = B_GROUPS.flatMap(g => g[3]()).filter(id => bl(id, n) === 0 && bCost(id, 1)).sort((a, b) => bCost(a, 1).c - bCost(b, 1).c), first = ids.find(id => bCanPay(bCost(id, 1))) || ids[0];
   if (!first) return ''; const c = bCost(first, 1), ok = bCanPay(c);
-  return `<div class="tablet"><div class="coachcard"><div class="coach">${SCRIBE()}</div><div><div class="lbl" style="margin-top:0">Писец-наставник</div>
+  return `<div class="tablet"><div class="coachcard"><div class="coach">${SCRIBE(1)}</div><div><div class="lbl" style="margin-top:0">Писец-наставник</div>
     <b style="font-size:17px">С чего начать?</b><p class="lead" style="margin:4px 0 0">Пустые места на картинке ждут твоих построек. Начни с «${esc(bName(first, n))}»: она самая дешёвая, ${c.c} монет. Стройка займёт ${minsText(BTIME[0])}, а бонус навсегда получит весь народ.</p></div></div>
     ${ok ? `<button class="btn" data-b5="${first}" style="margin-top:10px">Построить: ${esc(bName(first, n))} · ${c.c} ◉</button>` : `<div class="sub" style="margin-top:8px">Нужно ещё ${c.c - H().coins} монет. Их дают бои похода и тренировки.</div>`}</div>`;
 }
@@ -4489,7 +4489,7 @@ function repText(note, info, withLog) {
 }
 function reportHTML() {
   const errs = window.__errlog ? window.__errlog.load() : [];
-  if (REP.sent) return `<div class="tablet"><div class="coachcard"><div class="coach">${SCRIBE()}</div><div><b style="font-size:17px">Спасибо! Отчёт № ${REP.sent.code}</b>
+  if (REP.sent) return `<div class="tablet"><div class="coachcard"><div class="coach">${SCRIBE(1)}</div><div><b style="font-size:17px">Спасибо! Отчёт № ${REP.sent.code}</b>
       <p class="lead" style="margin:4px 0 0">${REP.sent.cloud ? 'Писец уже доставил его автору игры.' : 'Отчёт скопирован. Отправь его автору: в соцсети @historynobility' + (DATA.contact ? ' или на почту' : '') + '.'} Сохрани номер, если будешь писать ещё.</p></div></div>
       <div class="row2" style="margin-top:10px"><button class="btn ghost" id="repshare">Поделиться отчётом</button><button class="btn" id="repnew">Новый отчёт</button></div></div>`;
   return `<div class="tablet"><div class="sub">Опиши, что случилось. Писец сам приложит версию игры, модель телефона и журнал ошибок, чтобы автор быстро нашёл причину.</div>
@@ -7118,8 +7118,15 @@ const C3K = (() => {
     for (let r = 0; r < rows; r++) { x.beginPath(); x.moveTo(0, r * rh + .5); x.lineTo(128, r * rh + .5); x.stroke(); const n = stone ? 3 : 4, off = (r % 2) * (128 / n / 2) + (stone ? rnd() * 10 : 0);
       for (let k = 0; k < n; k++) { const xx = (off + k * 128 / n + (stone ? rnd() * 12 : 0)) % 128; x.beginPath(); x.moveTo(xx, r * rh); x.lineTo(xx, (r + 1) * rh); x.stroke(); if (rnd() < .4) { x.fillStyle = `rgba(0,0,0,${(.03 + rnd() * .06).toFixed(3)})`; x.fillRect(xx, r * rh, 128 / n, rh); } } }
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; if (stone) texS = t; else texB = t; return t; }
+  // a clay tablet with rows of wedges, ruled lines and a worn edge
+  let texT = null; function tabTex() { if (texT) return texT; const c = document.createElement('canvas'); c.width = 256; c.height = 320; const x = c.getContext('2d'); let sd = 41; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647, g = x.createLinearGradient(0, 0, 60, 320); g.addColorStop(0, '#e3b27a'); g.addColorStop(1, '#c48748'); x.fillStyle = g; x.fillRect(0, 0, 256, 320);
+    for (let i = 0; i < 500; i++) { x.fillStyle = `rgba(${r() < .5 ? '90,50,20' : '255,226,180'},${(r() * .10).toFixed(3)})`; x.fillRect(r() * 256, r() * 320, 3 + r() * 16, 2 + r() * 8); }
+    const wedge = (a, b, l, v) => { [['#ffe0ac', 1.6], ['#5a2e10', 0]].forEach(([q, o]) => { x.fillStyle = q; x.beginPath(); if (v) { x.moveTo(a - 5 + o, b + o); x.lineTo(a + 5 + o, b + o); x.lineTo(a + 1.1 + o, b + 8 + o); x.lineTo(a + o, b + l + o); x.lineTo(a - 1.1 + o, b + 8 + o); } else { x.moveTo(a + o, b - 5 + o); x.lineTo(a + o, b + 5 + o); x.lineTo(a + 8 + o, b + 1.1 + o); x.lineTo(a + l + o, b + o); x.lineTo(a + 8 + o, b - 1.1 + o); } x.fill(); }); };
+    for (let j = 0; j < 9; j++) { const y = 20 + j * 33; x.fillStyle = 'rgba(90,46,16,.55)'; x.fillRect(12, y + 28, 232, 1.8); for (let a = 18; a < 226;) { const n = 1 + (r() * 3 | 0); for (let q = 0; q < n; q++) wedge(a + q * 9, y + r() * 3, 20 + r() * 4, 1); a += n * 9 + 3; if (r() < .75 && a < 218) { wedge(a, y + 5, 20, 0); if (r() < .6) wedge(a, y + 17, 20, 0); a += 25; } a += 3; } }
+    texT = new THREE.CanvasTexture(c); texT.encoding = THREE.sRGBEncoding; texT.anisotropy = 4; return texT; }
   function mat(col, kind) { const k = col + '|' + (kind || ''); let m = mats.get(k); if (m) return m;
-    if (kind === 'glow') m = new THREE.MeshBasicMaterial({ color: '#ff9a2e', toneMapped: false });
+    if (kind === 'tab') m = new THREE.MeshStandardMaterial({ map: tabTex(), roughness: .85 });
+    else if (kind === 'glow') m = new THREE.MeshBasicMaterial({ color: '#ff9a2e', toneMapped: false });
     else if (kind === 'gold') m = new THREE.MeshStandardMaterial({ color: C3U.lin('#f0b040'), metalness: .92, roughness: .3, emissive: '#7a4a00', emissiveIntensity: .22 });
     else if (kind === 'glaze') m = C3U.dress(new THREE.MeshStandardMaterial({ color: C3U.lin(col), metalness: 0, roughness: .5 }), 'glaze');
     else if (kind === 'water') m = new THREE.MeshStandardMaterial({ color: C3U.lin(col), metalness: .2, roughness: .15, transparent: true, opacity: .9 });
@@ -7201,14 +7208,58 @@ const C3K = (() => {
           if (k % 3 === 0) K.at(lul ? cedar : palm, g, x, y, z, lul ? .8 : .62); else bush(g, x, y, z, .07 + (k % 2) * .02); }
         w -= .34; d -= .3; }
       if (L >= 2) { box(g, .08, .02, 1.5, .5, .121, 0, M.water); box(g, 1.6, .02, .08, 0, .001, .66, M.water); } if (L >= 3) { const wv = cyl(g, .12, .12, .03, -.55, .12, .45, M.water, 12); } if (L >= 5) { cyl(g, .05, .07, .14, 0, y, -(n - 1) * .08, M.gold, 8); } },
-    library(K, g, L) { const { M, box, merl, band, door, flag, torch, col, rosettes, lul } = K; const w = 1.0 + L * .14, d = .7 + L * .05, h = .36 + L * .04;
-      box(g, w + .16, .08, d + .16, 0, 0, 0, M.wallD); box(g, w, h, d, 0, .08, 0, M.wall); if (lul) box(g, w + .1, .05, d + .1, 0, .08 + h, 0, M.wood); else merl(g, w, d, 0, .08 + h, 0, M.wallD, .085);
-      door(g, .16, .24, 0, .08, d / 2, L >= 3 ? M.glaze : null); const nb = 1 + Math.floor(L / 2); // niches full of tablets
-      for (let s = -1; s <= 1; s += 2) for (let b = 0; b < nb; b++) { const x = s * (.2 + (b + .5) * (w / 2 - .26) / nb); box(g, (w / 2 - .3) / nb * .8, .2, .03, x, .16, d / 2 + .003, M.dark); for (let r = 0; r < 2; r++) for (let k = 0; k < 3; k++) box(g, .035, .05, .02, x - .04 + k * .04, .17 + r * .09, d / 2 + .02, k % 2 ? M.clay : M.straw); }
-      if (L >= 2) { for (let i = 0; i < 4; i++) col(g, (i < 2 ? -1 : 1) * (.14 + (i % 2) * .0) + (i % 2 ? (i < 2 ? -.0 : .0) : 0), .08, d / 2 + .1 + (i % 2) * .0, .26); box(g, .44, .04, .2, 0, .08 + .29, d / 2 + .1, M.wallD); }
-      if (L >= 3) { band(g, w, d, 0, .08 + h - .12, 0, lul ? M.acc : M.glaze, .05); if (!lul) rosettes(g, w - .1, 0, .08 + h - .095, d / 2 + .012, 8); torch(g, -.34, .08, d / 2 + .12); torch(g, .34, .08, d / 2 + .12); }
-      if (L >= 4) { box(g, w * .5, .26, d * .7, 0, .08 + h, 0, M.wall); if (lul) box(g, w * .5 + .1, .05, d * .7 + .1, 0, .34 + h, 0, M.wood); else merl(g, w * .5, d * .7, 0, .34 + h, 0, M.wallD, .08); flag(g, 0, .34 + h, 0, .36); }
-      if (L >= 5) { band(g, w, d, 0, .08 + h - .02, 0, M.gold, .03); band(g, w * .5, d * .7, 0, .3 + h, 0, M.gold, .03); const t = box(g, .16, .2, .04, 0, .08, d / 2 + .34, M.clay); t.rotation.x = -.25; } },
+    library(K, g, L) { const { C, M, box, cyl, sph, merl, band, flag, torch, col, jar, palm, cedar, bush, lul, bab } = K;
+      // v239: the house of tablets. Pilasters and stepped battlements, a deep arched portal, shelves of tablets behind the openings, tablets drying on the roof,
+      // the big inscribed tablet with the stylus of Nabu; every level adds a new part. The Lullubi keep theirs in a stone hall with a steep thatched roof.
+      const CLO = mat(C.acc, 'straw'), TB = mat('#d9a066', 'tab'), CL = [M.clay, mat('#dcb27a'), mat('#b9783f')], add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); g.add(o); return o; };
+      const lean = (o, rx, rz) => { o.rotation.x = rx || 0; o.rotation.z = rz || 0; return o; };
+      const arch = (w, h, x, y, z, t, m) => { box(g, w, h, t, x, y, z, m); const a = cyl(g, w / 2, w / 2, t, x, 0, z, m, 28); a.rotation.x = Math.PI / 2; a.position.y = y + h; };
+      const slab = (w, h, x, y, z, rx, fr) => { const o = new THREE.Group(), q = (geo, m, a, b, c) => { const e = new THREE.Mesh(geo, m); e.position.set(a, b, c).applyEuler(new THREE.Euler(rx || 0, 0, 0)); e.rotation.x = rx || 0; e.position.x += x; e.position.y += y; e.position.z += z; g.add(e); }; // an inscribed tablet standing on its lower edge
+        if (fr) q(new THREE.BoxGeometry(w + .035, h + .035, .028), fr, 0, h / 2, -.012); q(C3U.bevel(w, h, .035), M.clay, 0, h / 2, 0); q(new THREE.PlaneGeometry(w * .94, h * .94), TB, 0, h / 2, .0185); };
+      const stylus = (h, x, y, z, m, rz) => { const a = cyl(g, .013, .009, h, x, y, z, m, 6), b = add(new THREE.ConeGeometry(.034, .085, 4), m, x, y + h, z); const s = Math.sin(rz || 0), c = Math.cos(rz || 0); a.rotation.z = b.rotation.z = rz || 0; a.position.set(x - s * h / 2, y + c * h / 2, z); b.position.set(x - s * (h + .03), y + c * (h + .03), z); };
+      const shelf = (w, h, x, y, z, k) => { box(g, w + .03, h + .03, .02, x, y - .015, z - .004, M.wood); box(g, w, h, .02, x, y, z + .001, M.dark); const rows = 3, n = Math.max(3, Math.round(w / .03)); for (let r = 0; r < rows; r++) { const yy = y + .006 + r * h / rows; box(g, w, .007, .03, x, yy - .006, z + .004, M.wood); for (let i = 0; i < n; i++) if ((i * 7 + r * 5 + k * 3) % 9) box(g, w / n * .8, h / rows * (.56 + ((i * 5 + r * 3 + k) % 4) * .07), .02, x - w / 2 + (i + .5) * w / n, yy, z + .008, CL[(i + r + k) % 3]); } };
+      const dry = (x, y, z, nx, nz) => { box(g, nx * .062 + .03, .008, nz * .075 + .03, x, y, z, M.straw); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) if ((i * 3 + j * 5) % 7) box(g, .042, .014, .055, x + (i - (nx - 1) / 2) * .062, y + .008, z + (j - (nz - 1) / 2) * .075, CL[(i + j) % 3]); };
+      const desk = (x, z) => { box(g, .2, .016, .1, x, .085, z, M.wood); [-1, 1].forEach(a => [-1, 1].forEach(b => box(g, .014, .085, .014, x + a * .085, 0, z + b * .036, M.wood))); [-.055, .0, .055].forEach((q, i) => box(g, .038, .014, .05, x + q, .101, z + (i % 2) * .012, CL[i])); jar(g, x + .15, 0, z, .62); };
+      const w = 1.02 + L * .14, d = .60 + L * .035, h = .40 + L * .03, F = d / 2, Y = .09;
+      if (lul) { // a mountain hall: dry stone, carved posts, a steep thatched roof with crossed ridge beams
+        box(g, w + .16, .05, d + .34, 0, 0, .06, M.wallD); box(g, w + .06, .04, d + .2, 0, .05, .04, M.stone); box(g, w, h, d, 0, Y, -.03, M.wall); box(g, w + .015, .07, d + .015, 0, Y, -.03, M.wallD); const fz = F - .03;
+        [-1, 1].forEach(s => { box(g, .07, h + .01, .07, s * (w / 2 - .02), Y, fz - .0, M.wood); box(g, .07, h + .01, .07, s * (w / 2 - .02), Y, -F - .03 + .02, M.wood); }); box(g, w + .06, .035, d + .06, 0, Y + h, -.03, M.wood);
+        // roof: rows of thatch laid like steps on both slopes
+        const TH = [mat('#c39a55', 'straw'), mat('#ad8445', 'straw')], rh = .23 + L * .012, half = F + .15, N = 6, ry = Y + h + .025, an = Math.atan2(rh, half), sl = Math.hypot(rh, half);
+        for (let i = 0; i < N; i++) { const t = (i + .42) / N; [-1, 1].forEach(s => { const b = box(g, w + .18 + (i % 2) * .02, .03, sl / N * 1.5, 0, ry + rh * t - .004, -.03 + s * half * (1 - t), TH[i % 2]); b.rotation.x = s * (an - .10); }); }
+        const rg = cyl(g, .034, .034, w + .22, 0, 0, -.03, TH[1], 10); rg.rotation.z = Math.PI / 2; rg.position.y = ry + rh; for (let i = 0; i < 5; i++) { const q = cyl(g, .038, .038, .016, 0, 0, -.03, M.wood, 10); q.rotation.z = Math.PI / 2; q.position.set((i - 2) * (w + .02) / 4.4, ry + rh, -.03); }
+        [-1, 1].forEach(s => { for (let k = 0; k < 6; k++) box(g, .03, rh / 6 + .004, 2 * F * (1 - (k + 1) / 6.6), s * (w / 2 - .02), ry + k * rh / 6 - .012, -.03, k % 2 ? M.wall : M.wallD); [-1, 1].forEach(e => { const b = box(g, .024, .034, sl * 1.24, s * (w / 2 + .11) , ry + rh * .56, -.03 + e * half * .40, M.wood); b.rotation.x = e * an; }); if (L >= 5) [-1, 1].forEach(e => sph(g, .024, s * (w / 2 + .11), ry + rh * 1.23, -.03 - e * half * .22, M.gold)); });
+        // the porch of carved posts
+        const np = L >= 4 ? 6 : 4, pz = fz + .12, pw = L >= 2 ? w - .06 : .5; for (let i = 0; i < np; i++) { const x = -pw / 2 + i * pw / (np - 1); cyl(g, .018, .024, h - .06, x, Y, pz, M.wood, 8); box(g, .07, .025, .05, x, Y + h - .07, pz, M.wood); box(g, .055, .03, .055, x, Y, pz, M.stone); if (L >= 3) cyl(g, .027, .027, .022, x, Y + h * .5, pz, i % 2 ? M.acc : M.gold, 8); } box(g, pw + .1, .03, .05, 0, Y + h - .045, pz, M.wood);
+        arch(.2, .2, 0, Y, fz + .005, .03, L >= 3 ? M.acc : M.wood); arch(.15, .19, 0, Y, fz + .014, .03, M.dark); const nb = Math.min(3, 1 + Math.floor(L / 2)), sw = (w / 2 - .2) / nb; for (let s = -1; s <= 1; s += 2) for (let b = 0; b < nb; b++) shelf(Math.min(.17, sw * .72), .19, s * (.17 + (b + .5) * sw), Y + .1, fz + .004, b + (s > 0 ? 4 : 0));
+        slab(.17 + L * .012, .23 + L * .028, -w / 2 + .02 + .06, .05, pz + .15, -.14, L >= 5 ? M.gold : M.wallD); [0, 1].forEach(i => box(g, .06, .08 + i * .04, .05, -w / 2 - .09 + i * .30, .0, pz + .13 + i * .03, M.stone));
+        if (L >= 2) { desk(w / 2 - .16, pz + .17); cedar(g, -w / 2 - .06, -F - .08, .62); } if (L >= 3) { torch(g, -.16, .05, pz + .09); torch(g, .16, .05, pz + .09); band(g, w, d, 0, Y + h - .06, -.03, M.acc, .04); cedar(g, w / 2 + .06, -F - .1, .8); } else dry(w / 2 - .12, .05, pz + .13, 3, 2);
+        if (L >= 4) { [-1, 1].forEach(q => { box(g, .07, .05, .07, q * (w / 2 + .03), .05, pz + .13, M.stone); flag(g, q * (w / 2 + .03), .1, pz + .13, .6); }); box(g, .13, .05, .10, 0, ry + rh, -.03, M.wood); slab(.12, .15, 0, ry + rh + .05, -.02, -.06, L >= 5 ? M.gold : M.acc); if (L >= 5) stylus(.19, .105, ry + rh + .03, -.01, M.gold, .2); } if (L >= 5) { band(g, w, d, 0, Y + h - .015, -.03, M.gold, .018); [-1, 1].forEach(s => { cyl(g, .05, .035, .07, s * .27, .05, pz + .12, M.gold, 12); bush(g, s * .27, .1, pz + .12, .055); }); }
+        return; }
+      const G2 = L >= 3 ? M.glaze : M.acc, cap = bab && L >= 4 ? M.glaze : M.wallD;
+      box(g, w + .2, .045, d + .3, 0, 0, .05, M.wallD); box(g, w + .1, .045, d + .16, 0, .045, .03, M.trim); box(g, w, h, d, 0, Y, 0, M.wall); box(g, w + .026, .085, d + .026, 0, Y, 0, M.trim); // the foot of pale stone slabs
+      const pil = m => { const n = Math.round(w / .15), k = Math.round(d / .15); for (let i = 0; i <= n; i++) { const x = -w / 2 + .025 + i * (w - .05) / n; box(g, .045, h - .1, .03, x, Y + .085, -F - .002, m); if (Math.abs(x) > .24) box(g, .045, h - .1, .03, x, Y + .085, F + .002, m); } for (let i = 0; i <= k; i++) [-1, 1].forEach(s => box(g, .03, h - .1, .045, s * (w / 2 + .002), Y + .085, -F + .025 + i * (d - .05) / k, m)); return n; }; const n = pil(M.wall);
+      // openings with shelves between the pilasters
+      const step = (w - .05) / n; let used = 0; for (let i = 0; i < n; i++) { const x = -w / 2 + .025 + (i + .5) * step; if (Math.abs(x) < .27) continue; const o = Math.round(Math.abs(x) / step); if (L < 2 && o % 2) { continue; } shelf(step - .068, .175, x, Y + .125, F + .002, i); used++; }
+      const top = Y + h; for (let i = 0, k = Math.round(w / .075); i < k; i++) { const x = -w / 2 + .03 + i * (w - .06) / (k - 1); if (Math.abs(x) > .2) box(g, .02, .02, .05, x, top - .075, F + .012, M.wood); }
+      if (L >= 2) band(g, w + .03, d + .03, 0, top - .045, 0, G2, .05); if (L >= 3) for (let i = 0, k = Math.round(w / .1); i < k; i++) { const x = -w / 2 + .05 + i * (w - .1) / (k - 1); if (Math.abs(x) < .2) continue; const r = cyl(g, .019, .019, .01, x, 0, F + .029, M.white, 12); r.rotation.x = Math.PI / 2; r.position.y = top - .02; sph(g, .0075, x, top - .02, F + .036, M.gold); }
+      box(g, w + .05, .03, d + .05, 0, top, 0, L >= 5 ? M.gold : M.trim); merl(g, w + .04, d + .04, 0, top + .03, 0, cap, .085); box(g, w - .1, .012, d - .1, 0, top + .026, 0, M.roof); const ry = top + .036;
+      // the portal: a deep arch, frame inside frame, and the inscribed tablet above it
+      const pw = .40, ph = h + .10 + L * .018, pf = F + .10, pm = bab && L >= 3 ? M.glaze : M.wall; box(g, pw, ph, .2, 0, Y, F, pm); box(g, pw + .02, .085, .22, 0, Y, F, M.trim); const ah = .15 + L * .004; [[.27, G2], [.232, bab && L >= 3 ? M.gold : M.trim], [.196, L >= 3 ? (bab ? M.white : M.glaze) : M.wallD], [.15, M.dark]].forEach(([q, m], i) => arch(q, ah, 0, Y, pf + .004 + i * .005, .02, m));
+      if (L >= 3) for (let i = 0; i < 9; i++) { const a = Math.PI * i / 8; const r = cyl(g, .0095, .0095, .01, 0, 0, 0, bab ? M.white : M.gold, 10); r.rotation.x = Math.PI / 2; r.position.set(Math.cos(a) * .1255, Y + ah + Math.sin(a) * .1255, pf + .0145); }
+      slab(.2, .115, 0, Y + ah + .152, pf + .006, 0, L >= 4 ? M.gold : G2); if (L >= 3) { const fy = Y + ph - .06; box(g, pw + .012, .05, .02, 0, fy, pf - .002, bab ? M.gold : M.glaze); [-1, 1].forEach(q => box(g, pw + .012, .009, .026, 0, fy + (q > 0 ? .05 : -.009), pf - .002, M.trim)); for (let i = 0; i < 7; i++) { const e = cyl(g, .017, .017, .008, 0, 0, 0, M.white, 12); e.rotation.x = Math.PI / 2; e.position.set((i - 3) * .056, fy + .025, pf + .012); sph(g, .007, (i - 3) * .056, fy + .025, pf + .017, bab ? M.lapis : M.gold); } }
+      if (L >= 4 && !bab) [-1, 1].forEach(q => { box(g, .05, .22, .012, q * .163, Y + .1, pf + .002, M.glaze); for (let i = 0; i < 4; i++) box(g, .022, .022, .01, q * .163, Y + .12 + i * .05, pf + .009, i % 2 ? M.gold : M.white); }); box(g, pw + .04, .03, .24, 0, Y + ph, F, L >= 4 ? M.gold : M.trim); merl(g, pw + .03, .23, 0, Y + ph + .03, F, bab && L >= 3 ? M.glaze : cap, .08); [0, 1, 2].forEach(i => box(g, .3 + i * .05, .03, .06, 0, .06 - i * .03, pf + .045 + i * .05, M.trim));
+      if (L >= 3) [-1, 1].forEach(s => { const x = s * (pw / 2 + .06), th = ph + .09 + (L - 3) * .03; box(g, .15, th, .25, x, Y, F - .01, M.wall); box(g, .166, .085, .266, x, Y, F - .01, M.trim); [-1, 1].forEach(q => box(g, .03, th - .2, .02, x + q * .045, Y + .1, F + .118, M.wallD)); band(g, .15, .25, x, Y + th - .06, F - .01, G2, .045); box(g, .175, .025, .275, x, Y + th, F - .01, L >= 5 ? M.gold : M.trim); merl(g, .17, .27, x, Y + th + .025, F - .01, cap, .07); if (L >= 4) flag(g, x, Y + th + .025, F - .05, .3); });
+      // the roof: tablets drying in the sun, later the upper reading hall
+      if (L < 4) { dry(-w * .24, ry, -.02, 4, 4); dry(w * .24, ry, -.02, 4, 4); if (L >= 2) { [-1, 1].forEach(a => [-1, 1].forEach(b => box(g, .014, .15, .014, a * .11, ry, -F * .4 + b * .08, M.wood))); lean(box(g, .27, .01, .21, 0, ry + .15, -F * .4, CLO), .08); } }
+      else { const uw = w * .56, ud = d * .5, uh = .24, uz = -F * .32; box(g, uw, uh, ud, 0, ry, uz, M.wall); const k = 5; for (let i = 0; i < k; i++) { const x = -uw / 2 + (i + .5) * uw / k; arch(uw / k * .64, .1, x, ry + .02, uz + ud / 2 + .002, .012, bab ? M.gold : G2); arch(uw / k * .46, .1, x, ry + .02, uz + ud / 2 + .007, .012, M.dark); for (let q = 0; q < 3; q++) box(g, .018, .04 + (q % 2) * .012, .012, x + (q - 1) * .023, ry + .022, uz + ud / 2 + .013, CL[q]); }
+        for (let i = 0; i <= k; i++) box(g, .026, uh - .03, .028, -uw / 2 + i * uw / k * .998, ry, uz + ud / 2 + .004, M.trim); band(g, uw, ud, 0, ry + uh - .05, uz, G2, .04); box(g, uw + .04, .025, ud + .04, 0, ry + uh, uz, L >= 5 ? M.gold : M.trim); merl(g, uw + .03, ud + .03, 0, ry + uh + .025, uz, cap, .075); [-1, 1].forEach(s => dry(s * w * .385, ry, -.02, 2, 4));
+        const ty = ry + uh + .02; if (L >= 5) { box(g, .3, .04, .15, 0, ty, uz, M.trim); slab(.21, .27, 0, ty + .04, uz + .02, -.08, M.gold); stylus(.33, .175, ty + .02, uz + .035, M.gold, .22); [-1, 1].forEach(s => { sph(g, .028, s * (uw / 2 - .03), ty + .11, uz + ud / 2 - .03, M.gold); }); } else { box(g, .22, .03, .12, 0, ty, uz, M.wallD); slab(.15, .19, 0, ty + .03, uz + .02, -.08, M.wallD); } }
+      // the yard: a scribe's desk under an awning, symbols of Nabu, palms
+      const yz = F + .2; if (L < 2) { dry(-w * .33, .09, F + .05, 3, 1); jar(g, w / 2 - .05, .045, F + .14, .8); jar(g, w / 2 - .17, .045, F + .16, .65); }
+      if (L >= 2) { const x = w / 2 - .13; desk(x - .03, yz + .06); [-1, 1].forEach(s => box(g, .013, .27, .013, x - .02 + s * .13, 0, yz + .14, M.wood)); lean(box(g, .31, .01, .24, x - .02, .285, yz + .025, CLO), .22); palm(g, -w / 2 - .06, yz - .02, .78); }
+      if (L >= 3) { [-1, 1].forEach(s => { const x = s * .30; box(g, .09, .07, .09, x, .0, yz + .13, M.trim); box(g, .06, .03, .06, x, .07, yz + .13, G2); stylus(.17, x, .1, yz + .13, M.gold); }); torch(g, -.2, .0, yz + .06); torch(g, .2, .0, yz + .06); palm(g, w / 2 - .22, -F - .16, 1.0); }
+      if (L >= 4) { slab(.13, .2, -w / 2 + .15, .0, yz + .1, -.1, M.trim); palm(g, -w / 2 + .2, -F - .16, 1.08); } if (L >= 5) { [-1, 1].forEach(s => { cyl(g, .05, .034, .07, s * .43, .0, yz + .1, M.gold, 12); bush(g, s * .43, .05, yz + .1, .06); }); box(g, .25, .01, .40, 0, .001, F + .42, M.gold); box(g, .22, .012, .40, 0, .001, F + .42, CLO); } },
     chariots(K, g, L) { const { M, box, cyl, flag, lul } = K; const bays = L >= 4 ? 3 : L >= 2 ? 2 : 1, w = .5 * bays + .2, d = .8, h = .4 + L * .02;
       box(g, w + .2, .05, d + .5, 0, 0, .1, M.wallD); box(g, w, h, .08, 0, .05, -d / 2, M.wall); box(g, .08, h, d, -w / 2, .05, 0, M.wall); box(g, .08, h, d, w / 2, .05, 0, M.wall); for (let i = 1; i < bays; i++) box(g, .07, h, d, -w / 2 + i * w / bays, .05, 0, M.wall);
       const r1 = box(g, w + .16, .04, d * .62, 0, .05 + h + .09, -d * .26, L >= 3 ? M.acc : M.roof); r1.rotation.x = -.32; const r2 = box(g, w + .16, .04, d * .62, 0, .05 + h + .09, d * .26, L >= 3 ? M.acc : M.roof); r2.rotation.x = .32; box(g, w + .18, .03, .05, 0, .05 + h + .2, 0, L >= 5 ? M.gold : M.wood);
@@ -10494,6 +10545,11 @@ const NPC2 = (() => {
   return { armorer, scribe };
 })();
 ARMORER = NPC2.armorer; SCRIBE = NPC2.scribe;
+// v239: 3D scribe (own Blender model) in the colours of each nation; the drawn one stays as a fallback if the picture does not load
+const SCR3 = {"assyria": ["scribe-assyria-8cdc9e4c.webp", "scribe-assyria-b-e8696876.webp"], "babylon": ["scribe-babylon-c9965c53.webp", "scribe-babylon-b-24d52674.webp"], "lullubi": ["scribe-lullubi-702cdf15.webp", "scribe-lullubi-b-940fbfb9.webp"]};
+const scribeOld = NPC2.scribe;
+SCRIBE = bust => { const n = P && P.me && byId[P.me] ? nat(P.me) : 'assyria', a = SCR3[n] || SCR3.assyria; return `<img class="scr3${bust ? ' bust' : ''}" alt="Писец" src="bg3/${a[bust ? 1 : 0]}">`; };
+document.addEventListener('error', e => { const t = e.target; if (t && t.classList && t.classList.contains('scr3')) { t.closest('.npc')?.classList.remove('scr'); t.outerHTML = scribeOld(); } }, true);
 
 const NPC_LINES = {
   market: { hello: ['Добро пожаловать в мою лавку!', 'Лучшее оружие во всём Двуречье!'],
@@ -10523,7 +10579,7 @@ function room(kind, pid = P.me) {
   K.left.slot.onclick = () => { setExpr(K.left, 'flex', 1400); say(K.left, pick(p.lines.pick), 2200); };
   look(K.left, 3, 0);
   if (kind === 'market' || kind === 'library') {
-    stage.insertAdjacentHTML('beforeend', `<div class="npc${kind === 'market' ? ' forge' : ''}" id="npc">${kind === 'market' ? `<img class="smith" alt="Кузнец" src="${forgeOf(pid).sm}">` : SCRIBE()}</div>`);
+    stage.insertAdjacentHTML('beforeend', `<div class="npc${kind === 'market' ? ' forge' : ' scr'}" id="npc">${kind === 'market' ? `<img class="smith" alt="Кузнец" src="${forgeOf(pid).sm}">` : SCRIBE()}</div>`);
     $('#npc').onclick = () => npcSay(pick(NPC_LINES[kind].hello));
     setTimeout(() => { if (stageMode === kind) npcSay(pick(NPC_LINES[kind].hello)); }, 300);
   }
@@ -13857,6 +13913,12 @@ svg.m3d{overflow:visible}
 }
 </style><style>/* v217-218: кузница народа на рынке, 3D-кузнец */
 .roombg img.forgebg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:38% 100%;display:block}
+.coachcard .coach img.scr3{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block;border-radius:10px}
+.npc.scr{width:30%;height:92%;right:8%}
+.npc.scr::before{content:"";position:absolute;left:0;bottom:6%;width:100%;height:5%;border-radius:50%;background:radial-gradient(#000a,#0000 70%)}
+.npc.scr img.scr3{position:absolute;left:0;bottom:8%;width:100%;height:71%;object-fit:contain;object-position:50% 100%;transform-origin:50% 100%;animation:smbreath 3.6s ease-in-out infinite;filter:drop-shadow(0 6px 6px #0007)}
+@media (orientation:landscape){.npc.scr::before{width:50%;left:25%}}
+@media (prefers-reduced-motion:reduce){.npc.scr img.scr3{animation:none}}
 .npc.forge{width:48%;height:94%;right:0}
 #app .stage.room.market .bubble.right{top:8px!important;bottom:auto!important}
 .npc.forge::before{content:"";position:absolute;right:6%;bottom:0;width:58%;height:6%;border-radius:50%;background:radial-gradient(#000a,#0000 70%)}
@@ -14099,7 +14161,7 @@ img.k3ic,img.k38i{background-origin:content-box}
   }
   window.pwaRestore = openRestore;
   // номер версии внизу настроек, чтобы было видно, дошло ли обновление
-  const PWA_VER = 'v238';
+  const PWA_VER = 'v239';
   new MutationObserver(() => { const b = document.getElementById('bksave'); if (!b || document.getElementById('pwaver')) return; const tab = b.closest('.tablet'); if (!tab) return;
     const d = document.createElement('div'); d.id = 'pwaver'; d.className = 'note'; d.style.cssText = 'margin-top:8px;opacity:.8'; d.textContent = 'Версия приложения: ' + PWA_VER; tab.insertAdjacentElement('afterend', d);
  }).observe(document.documentElement, { childList: true, subtree: true });
