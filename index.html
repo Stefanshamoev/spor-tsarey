@@ -1966,6 +1966,18 @@ html.pl-med .medal[data-medal=pftal]{display:none}
   var ce = console.error; console.error = function () { try { var a = [].slice.call(arguments); add('console', a.map(function (x) { return x && x.message ? x.message : typeof x === 'string' ? x : (function () { try { return JSON.stringify(x); } catch (e) { return String(x); } })(); }).join(' '), a[0] && a[0].stack ? String(a[0].stack).split('\n').slice(0, 4).join(' / ') : ''); } catch (e) {} return ce.apply(console, arguments); };
   window.__errlog = { load: load, add: add, clear: function () { try { localStorage.removeItem(K); } catch (e) {} } };
 })();</script>
+<script>/* v244: the pulse. All motion hangs on requestAnimationFrame; on a phone it can fall silent (memory, waking up) while taps still work.
+   Pending callbacks are kept here, so if the screen stops sending frames for a second, a timer runs them until frames come back */
+(function () { var raf = window.requestAnimationFrame.bind(window), Q = new Map(), id = 0, asked = 0, last = performance.now(), hid = 0, cur = null;
+  function run(t) { var q = cur = Q; Q = new Map(); q.forEach(function (f, i) { if (!q.has(i)) return; try { f(t); } catch (e) { setTimeout(function () { throw e; }); } }); }
+  function ask() { if (asked) return; asked = 1; raf(function (t) { asked = 0; last = performance.now(); if (Q.size) run(t); if (Q.size) ask(); }); }
+  window.requestAnimationFrame = function (f) { Q.set(++id, f); ask(); return id; };
+  window.cancelAnimationFrame = function (i) { Q.delete(i); if (cur) cur.delete(i); };
+  document.addEventListener('visibilitychange', function () { last = performance.now(); if (!document.hidden) { asked = 0; if (Q.size) ask(); } });
+  window.addEventListener('pageshow', function () { last = performance.now(); asked = 0; if (Q.size) ask(); });
+  setInterval(function () { if (document.hidden || !Q.size) { last = performance.now(); return; } var now = performance.now(); if (now - last < 1000) return;
+    if (now - hid > 5000) { hid = now; asked = 0; ask(); window.__pulse = (window.__pulse || 0) + 1; if (window.__pulse === 1 && window.__errlog) window.__errlog.add('pulse', 'frames stopped, timer took over'); } run(now); }, 33); })();
+</script>
 <script>
 (() => {
 const DATA = JSON.parse(document.getElementById('game-data').textContent);
@@ -4437,7 +4449,7 @@ const GUIDE = [
   ['Караваны и казна', 'Медальоны слева на карте: дары дня, дань провинций, караваны и цели. Красная цифра показывает, что что-то готово.'],
   ['Цари и снаряжение', 'Первый царь бесплатный, следующие стоят монет. Снаряжение у каждого царя своё, а постройки народа остаются.'],
   ['Звания', 'Верные ответы по темам дают учёные звания и прибавку к урону. Трофеи всех царей народа собираются в музее.']];
-const GAME_VER = 242; window.__gv = GAME_VER;
+const GAME_VER = 244; window.__gv = GAME_VER;
 function settingsHTML() {
   const sw = (id, on, t, sub) => `<label class="setrow"><span><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</span><input type="checkbox" class="sw" data-set="${id}" ${on ? 'checked' : ''}></label>`;
   const sl = (id, t) => `<label class="setrow"><span><b>${t}</b></span><input type="range" min="0" max="100" step="5" value="${Math.round(volOf(id) * 100)}" data-vol="${id}"></label>`;
@@ -4796,6 +4808,8 @@ function openStage(i) {
 /* ================= v99: the real 3D map (three.js r128). The flat SVG map stays underneath: it is the fallback, and it says what is on the map (stages, capitals, locked peoples, caravans), so the 3D view only mirrors it and taps go to the same handlers ================= */
 const M3D = { st: null, fail: 0, gl: null, lib: null, tok: 0, tex: new Map() };
 const M3D_SRC = ['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js'];
+// сразу, если игра на экране, иначе когда к ней вернутся
+function onSight(f) { if (!document.hidden) return void setTimeout(f, 400); const g = () => { if (document.hidden) return; document.removeEventListener('visibilitychange', g); setTimeout(f, 400); }; document.addEventListener('visibilitychange', g); }
 function m3dWanted() {
   if (P.map2d || M3D.fail || P.tut !== 'done') return false;
   try { if (tutPending()) return false; } catch (e) {}
@@ -4918,7 +4932,7 @@ function m3dScene() {
   const canvas = document.createElement('canvas'); canvas.className = 'm3d'; canvas.setAttribute('aria-label', 'Объёмная карта Месопотамии');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.outputEncoding = THREE.sRGBEncoding;
-  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); M3D.fail = 1; M3D.st = null; if (stageMode === 'map') showMap(); });
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (!M3D.st || M3D.st.canvas !== canvas) return; M3D.st = null; m3dOff(); M3D.lost = (M3D.lost || 0) + 1; if (M3D.lost > 3) M3D.fail = 1; onSight(() => { if (stageMode === 'map') showMap(); }); });
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 1, .1, 200);
   const controls = new THREE.OrbitControls(camera, canvas);
   Object.assign(controls, { enableDamping: true, dampingFactor: .09, minDistance: 3.2, maxDistance: 15, maxPolarAngle: 1.12, minPolarAngle: .2, screenSpacePanning: false, rotateSpeed: .5, panSpeed: 1.1, zoomSpeed: .9 });
@@ -7502,7 +7516,7 @@ function c3CityScene(n) { const canvas = document.createElement('canvas'); canva
     const r = canvas.getBoundingClientRect(), v = new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), rc = new THREE.Raycaster(); rc.setFromCamera(v, cam); let best = null, bd = 1e9;
     for (const id in S.items) { const it = S.items[id], bb = new THREE.Box3().setFromObject(it.g).expandByScalar(.12), p = rc.ray.intersectBox(bb, new THREE.Vector3()); if (p) { const d = p.distanceTo(cam.position); if (d < bd) { bd = d; best = id; } } }
     if (best) { SND('clay'); const it = S.items[best]; it.pop = performance.now(); openSheet('city_' + c3Grp(best)); setTimeout(() => { try { const row = document.querySelector(`.sheet [data-c3^="${best}|"]`); if (row) row.closest('.b5').scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' }); } catch (err) {} }, 260); } });
-  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); C3.fail = 1; C3.city = null; try { cityRedraw(); } catch (err) {} });
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (!C3.city || C3.city.canvas !== canvas) return; C3.city = null; C3.lost = (C3.lost || 0) + 1; if (C3.lost > 3) C3.fail = 1; onSight(() => { try { if (canvas.isConnected) cityRedraw(); } catch (err) {} }); });
   S.size = () => { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h || (w === S.w && h === S.h)) return; S.w = w; S.h = h; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h * 1.15 ? 46 : 38; cam.updateProjectionMatrix(); };
   cam.position.set(0, 8.2, 14.1); cam.lookAt(0, .2, .1);
   let perf = { n: 0, sum: 0, t: 0, done: window.__c3hi ? 1 : 0 }, last = 0, fr = 0;
@@ -9384,12 +9398,13 @@ function perfCheck() { try { if (P.perfChk || !P.created || P.tut !== 'done') re
     if (stageMode !== 'map' || !stage.classList.contains('m3d-on')) return;
     let n = 0, t0 = 0; const step = t => { if (!t0) t0 = t; n++; if (t - t0 < 3000) return requestAnimationFrame(step);
       const fps = n * 1000 / (t - t0); P.perfChk = Math.round(fps);
-      if (fps < 30 && !P.lessFx) { P.lessFx = true; const flat = fps < 18 && !P.map2d; if (flat) P.map2d = true; saveProfile();
+      if (fps < 24 && !P.lessFx) { P.lessFx = true; const flat = fps < 18 && !P.map2d; if (flat) P.map2d = true; saveProfile();
         achToast({ icon: '⚙', head: 'Облегчённый режим', name: flat ? 'Телефон не успевал: плоская карта и меньше эффектов. Вернуть можно в настройках' : 'Телефон не успевал: эффектов стало меньше. Вернуть можно в настройках' });
         if (flat && stageMode === 'map') setTimeout(() => { try { showMap(); } catch (e) {} }, 400); }
       else saveProfile(); };
     requestAnimationFrame(step); } catch (e) {} }
-{ const sm0 = showMap; showMap = function () { const r = sm0.apply(this, arguments); setTimeout(perfCheck, 6000); return r; }; }
+function perfBack() { try { if (P && P.created && !P.fx44) { P.fx44 = 1; if (P.lessFx && P.perfChk >= 24 && P.perfChk <= 30) P.lessFx = false; saveProfile(); try { applyPrefs(); } catch (e) {} } } catch (e) {} }
+{ const sm0 = showMap; showMap = function () { perfBack(); const r = sm0.apply(this, arguments); setTimeout(perfCheck, 6000); return r; }; }
 /* v180 · 320: «Легенда народа» — after level 50 the XP keeps counting in 10 steps */
 const LEG_XP = 8000, LEG_MAX = 10, LEG_NM = ['', 'Легенда I', 'Легенда II', 'Легенда III', 'Легенда IV', 'Легенда V', 'Легенда VI', 'Легенда VII', 'Легенда VIII', 'Легенда IX', 'Легенда X'];
 const legCoins = n => 300 * n;
@@ -10144,16 +10159,17 @@ function k3Warp(S, D, m, emit) {
 const k3b0 = set => set.split(',')[0];
 const K3B = {}, k3fr = (id, set) => { const k = K3A[id]; return !k ? null : k.lv && k.lv[k3b0(set)] ? K3B[id + '|' + set] || [k.lv[k3b0(set)][7]] : k[set]; };
 const K3Y = {}; // листы вещей открываются один раз
-function k3sheet(u) { return K3Y[u] = K3Y[u] || new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => { delete K3Y[u]; no(new Error(u)); }; im.src = u; }); }
+function k3sheet(u) { return K3Y[u] = K3Y[u] || new Promise((ok, no) => { const im = new Image(); im.onload = () => { im.onload = im.onerror = null; ok(im); }; im.onerror = () => { delete K3Y[u]; no(new Error(u)); }; im.src = u; }); }
+function k3free(keep) { for (const u in K3Y) if (!keep || !keep.includes(u)) { K3Y[u].then(im => im.removeAttribute('src'), () => 0); delete K3Y[u]; } }
 async function k3dress(id, set, S, D, m) { const k = K3A[id]; if (!k.ly) return; const [a, h, b, r, w_ = '0', sh = '0', cl = '0', am = '0'] = set.split(','), W = S.width, x0 = m[0], y0 = m[1];
-  for (const [w, v] of [['C', cl !== '0' ? cl : a === 'c' ? 'c' : a.endsWith('+') ? 'u' : null], ['B', b === '0' ? (a === 'c' ? 'c' : null) : b], ['A', r === '0' ? 'c' : r], ['H', h === '0' ? 'c' : h], ['N', am === '0' ? null : 'N' + am], w_[0] === 'q' ? ['Q', 'Q' + (w_ === 'q0' ? 'c' : w_.slice(1))] : ['W', 'W' + (w_ === '0' ? 'c' : w_)], ['S', sh === '0' ? null : 'S' + sh]]) { const L = k.ly['NSQ'.includes(w) ? 'W' : w], ps = v && L && L[2][v]; if (!ps) continue; const [ci, di] = await Promise.all([k3sheet(L[0]), k3sheet(L[1])]);
-    for (const [sx, sy, pw, ph, X, Y] of ps) { const px = im => { const c = document.createElement('canvas'); c.width = pw; c.height = ph; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, sx, sy, pw, ph, 0, 0, pw, ph); return g.getImageData(0, 0, pw, ph).data; }, C = px(ci), E = px(di);
+  for (const [w, v] of [['C', cl !== '0' ? cl : a === 'c' ? 'c' : a.endsWith('+') ? 'u' : null], ['B', b === '0' ? (a === 'c' ? 'c' : null) : b], ['A', r === '0' ? 'c' : r], ['H', h === '0' ? 'c' : h], ['N', am === '0' ? null : 'N' + am], w_[0] === 'q' ? ['Q', 'Q' + (w_ === 'q0' ? 'c' : w_.slice(1))] : ['W', 'W' + (w_ === '0' ? 'c' : w_)], ['S', sh === '0' ? null : 'S' + sh]]) { const L = k.ly['NSQ'.includes(w) ? 'W' : w], ps = v && L && L[2][v]; if (!ps) continue; k3free(L); const [ci, di] = await Promise.all([k3sheet(L[0]), k3sheet(L[1])]);
+    for (const [sx, sy, pw, ph, X, Y] of ps) { const px = im => { const c = document.createElement('canvas'); c.width = pw; c.height = ph; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, sx, sy, pw, ph, 0, 0, pw, ph); const d = g.getImageData(0, 0, pw, ph).data; c.width = c.height = 0; return d; }, C = px(ci), E = px(di);
       for (let y = 0; y < ph; y++) for (let x = 0; x < pw; x++) { const i = (y * pw + x) * 4, al = C[i + 3] / 255; if (!al) continue; const u = x + X - x0, t = y + Y - y0; if (u < 0 || t < 0 || u >= W || t >= S.height) continue; const o = (t * W + u) * 4, q = S.data[o + 3] / 255;
         if (w === 'B' && q > .5 && D.data[o] + 3 < E[i]) continue; // подол ближе к зрителю, чем сапог
         if ((w === 'C' || w === 'Q') && q > 0 && D.data[o] <= E[i]) { const g = al * (1 - q), y1 = q + g; for (let n = 0; n < 3; n++) S.data[o + n] = (S.data[o + n] * q + C[i + n] * g) / y1 + .5; S.data[o + 3] = y1 * 255 + .5; if (q <= .5 && al > .5) D.data[o] = E[i]; continue; } // плащ за телом
-        const z = al + q * (1 - al); for (let n = 0; n < 3; n++) S.data[o + n] = (C[i + n] * al + S.data[o + n] * q * (1 - al)) / z + .5; S.data[o + 3] = z * 255 + .5; if (al > .5) D.data[o] = E[i]; } } } }
+        const z = al + q * (1 - al); for (let n = 0; n < 3; n++) S.data[o + n] = (C[i + n] * al + S.data[o + n] * q * (1 - al)) / z + .5; S.data[o + 3] = z * 255 + .5; if (al > .5) D.data[o] = E[i]; } } } k3free(); }
 const K3S = {}, K3G = {}, k3bad = {}; let k3w = null, k3busy = 0; const k3q = [];
-function k3img(u) { return new Promise((ok, no) => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); try { ok(x.getImageData(0, 0, c.width, c.height)); } catch (e) { no(e); } }; im.onerror = no; im.src = u; }); }
+function k3img(u) { return new Promise((ok, no) => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); try { const d = x.getImageData(0, 0, c.width, c.height); c.width = c.height = 0; ok(d); } catch (e) { no(e); } }; im.onerror = no; im.src = u; }); }
 // картинка, без которой экран пуст: при обрыве сети пробуем снова, а не оставляем пустое место
 const k3nd = {}, k3nf = {};
 function k3need(u) { return k3nd[u] = k3nd[u] || new Promise(ok => { let n = 0; const go = () => { const im = new Image(); im.onload = () => { K3G[u] = im; ok(1); }; im.onerror = () => { k3nf[u] = 1; if (++n < 9) setTimeout(go, Math.min(8000, 400 * 2 ** n)); else { delete k3nd[u]; ok(0); } }; im.src = u; }; go(); }); }
@@ -10162,17 +10178,18 @@ function k3first() { const me = P && P.created && P.me, ids = me ? [me] : DATA.p
 const k3re = (t, a) => { const u = t.getAttribute(a); t.removeAttribute(a); t.setAttribute(a, u); };
 setInterval(() => { if (document.hidden) return; document.querySelectorAll('.k3t').forEach(g => { const f = g.nextElementSibling, u = f && f.getAttribute('href'); if (!u || /^blob:/.test(u)) return g.remove(); if (!K3G[u]) return void k3need(u); if (k3nf[u]) k3re(f, 'href'); g.remove(); });
   document.querySelectorAll('img.bg3:not(.on)').forEach(t => { const u = t.getAttribute('src'); if (!K3G[u]) return void k3need(u); if (t.complete && !t.naturalWidth) k3re(t, 'src'); }); }, 200);
-function k3next() { if (k3busy || !k3q.length) return; const [id, set] = k3q.shift(), key = id + '|' + set, L = K3A[id].lv[k3b0(set)], bl = []; let n = 0; k3busy = 1;
-  const end = ok => { k3busy = 0; if (!ok) { K3L[key] = 2; k3bad[key] = (k3bad[key] || 0) + 1; if (k3bad[key] < 7) setTimeout(() => { if (K3L[key] === 2) delete K3L[key]; }, 1500 * k3bad[key]); } k3next(); };
-  const got = (k, b) => { if (!b) return; bl[k] = URL.createObjectURL(b); if (!k) { const i0 = new Image(); i0.onload = () => { if (!K3B[key]) { K3S[key] = bl[0]; document.querySelectorAll(`image.k3f[data-k="${id}"][data-s="${set}"]`).forEach(e => e.setAttribute('href', bl[0])); } }; i0.src = bl[0]; } if (++n < 24) return; const ims = bl.map(u => { const im = new Image(); im.src = u; return im; });
+function k3next() { if (k3busy || !k3q.length) return; const [id, set] = k3q.shift(), key = id + '|' + set, L = K3A[id].lv[k3b0(set)], bl = []; let n = 0, over = 0, wd = 0; k3busy = 1;
+  const kick = () => { clearTimeout(wd); wd = setTimeout(() => { if (over) return; if (document.hidden) return kick(); try { k3w && k3w.terminate(); } catch (e) {} k3w = null; end(0); }, 20000); }; kick();
+  const end = ok => { if (over) return; over = 1; clearTimeout(wd); k3busy = 0; if (!ok) k3free(); if (!ok) { K3L[key] = 2; k3bad[key] = (k3bad[key] || 0) + 1; if (k3bad[key] < 7) setTimeout(() => { if (K3L[key] === 2) delete K3L[key]; }, 1500 * k3bad[key]); } k3next(); };
+  const got = (k, b) => { if (!b || over) return; kick(); bl[k] = URL.createObjectURL(b); if (!k) { const i0 = new Image(); i0.onload = () => { if (!K3B[key]) { K3S[key] = bl[0]; document.querySelectorAll(`image.k3f[data-k="${id}"][data-s="${set}"]`).forEach(e => e.setAttribute('href', bl[0])); } }; i0.src = bl[0]; } if (++n < 24) return; const ims = bl.map(u => { const im = new Image(); im.src = u; return im; });
     Promise.all(ims.map(im => im.decode ? im.decode().catch(() => 0) : 0)).then(() => { K3B[key] = bl; K3I[key] = ims; K3L[key] = 1; k3trim(key); end(1); }); };
   Promise.all([k3img(L[0]), k3img(L[1])]).then(async ([S, D]) => { await k3dress(id, set, S, D, L.slice(2, 7));
     if (!k3w) { k3w = new Worker(URL.createObjectURL(new Blob([k3Warp.toString() + `;onmessage = e => { const [S, D, m] = e.data; k3Warp(S, D, m, (n, O) => { if (self.OffscreenCanvas && OffscreenCanvas.prototype.convertToBlob) { try { const c = new OffscreenCanvas(600, 1000); c.getContext('2d').putImageData(new ImageData(O, 600, 1000), 0, 0); c.convertToBlob({ type: 'image/png' }).then(b => postMessage([n, b]), () => postMessage([n, null, O.buffer])); return; } catch (x) {} } postMessage([n, null, O.buffer], [O.buffer]); }); };`], { type: 'text/javascript' }))); }
     k3w.onerror = () => { k3w = null; end(0); };
     k3w.onmessage = e => { const [k, b, raw] = e.data; if (b) return got(k, b); const c = document.createElement('canvas'); c.width = 600; c.height = 1000; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(raw), 600, 1000), 0, 0); c.toBlob(x => got(k, x), 'image/png'); };
     k3w.postMessage([{ data: S.data, width: S.width, height: S.height }, { data: D.data, width: D.width, height: D.height }, L.slice(2, 7)], [S.data.buffer, D.data.buffer]); }).catch(() => end(0)); }
-// память телефона: держим движения четырёх последних нарядов, остальные убираем
-function k3trim(last) { const ks = Object.keys(K3B); for (const k of ks) { if (Object.keys(K3B).length <= 4) return; if (k === last) continue; const [id, set] = k.split('|'); if (document.querySelector(`image.k3f[data-k="${id}"][data-s="${set}"]`)) continue; K3B[k].forEach(u => URL.revokeObjectURL(u)); delete K3B[k]; delete K3S[k]; delete K3I[k]; delete K3L[k]; } }
+// память телефона: держим движения двух последних нарядов, остальные убираем
+function k3trim(last) { const ks = Object.keys(K3B); for (const k of ks) { if (Object.keys(K3B).length <= 2) return; if (k === last) continue; const [id, set] = k.split('|'); if (document.querySelector(`image.k3f[data-k="${id}"][data-s="${set}"]`)) continue; K3B[k].forEach(u => URL.revokeObjectURL(u)); (K3I[k] || []).forEach(im => im.removeAttribute && im.removeAttribute('src')); delete K3B[k]; delete K3S[k]; delete K3I[k]; delete K3L[k]; } }
 function k3ok(id, set) { const key = id + '|' + set; if (K3L[key] === 1) return true; if (K3L[key] === undefined) { const k9 = K3A[id]; if (k9 && k9.lv && k9.lv[k3b0(set)]) { K3L[key] = 0; k3q.push([id, set]); k3next(); return false; } const fr = k9 && k9[set]; if (!fr) return false; K3L[key] = 0; let n = 0; K3I[key] = [];
   fr.forEach(u => { const im = new Image(); K3I[key].push(im); im.onload = im.onerror = () => { if (++n === fr.length) K3L[key] = 1; }; im.src = u; }); } return false; }
 
@@ -14200,7 +14217,7 @@ img.k3ic,img.k38i{background-origin:content-box}
   }
   window.pwaRestore = openRestore;
   // номер версии внизу настроек, чтобы было видно, дошло ли обновление
-  const PWA_VER = 'v243';
+  const PWA_VER = 'v244';
   new MutationObserver(() => { const b = document.getElementById('bksave'); if (!b || document.getElementById('pwaver')) return; const tab = b.closest('.tablet'); if (!tab) return;
     const d = document.createElement('div'); d.id = 'pwaver'; d.className = 'note'; d.style.cssText = 'margin-top:8px;opacity:.8'; d.textContent = 'Версия приложения: ' + PWA_VER; tab.insertAdjacentElement('afterend', d);
  }).observe(document.documentElement, { childList: true, subtree: true });
